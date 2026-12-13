@@ -7,6 +7,13 @@
     <body>
     <h1>Hello!</h1>
     <p>I am learning HTML!</p>
-<button>Cat spawner</button>      
+<button>Cat spawner</button>
+      <p id="cats"></p>
+
+<script>
+function spawnCat() {
+    document.getElementById("cats").textContent += "🐱";
+}
+</script>
 </body>
   </html>
