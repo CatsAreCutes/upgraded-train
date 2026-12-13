@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-  <html>
-    <head>
-      <title>I'm lokey nervous</title>
-    </head>
+<html>
+  <head>
+    <title>I'm lokey nervous</title>
+  </head>
 
-    <body>
+  <body>
     <h1>Hello!</h1>
     <p>I am learning HTML!</p>
-<button onclick="spawnCat()">Cat spawner</button>
-      function clearCats() {
-    document.getElementById("cats").textContent = "";
-}
-      <button onclick="clearCats()">Clear Cats</button>
-      <p id="cats"></p>
 
-<script>
-function spawnCat() {
-    document.getElementById("cats").textContent += "🐱";
-}
-</script>
-</body>
-  </html>
+    <button onclick="spawnCat()">Cat spawner</button>
+    <button onclick="clearCats()">Clear Cats</button>
+
+    <p id="cats"></p>
+
+    <script>
+      function spawnCat() {
+        document.getElementById("cats").textContent += "🐱";
+      }
+
+      function clearCats() {
+        document.getElementById("cats").textContent = "";
+      }
+    </script>
+  </body>
+</html>
