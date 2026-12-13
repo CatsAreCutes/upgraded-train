@@ -4,23 +4,98 @@
     <title>I'm lokey nervous</title>
 
     <style>
-      .cat {
+      body {
+        font-family: Arial, sans-serif;
+        margin: 24px;
+      }
+
+      button {
+        font-size: 16px;
+        padding: 9px 13px;
+        margin: 4px;
+        cursor: pointer;
+      }
+
+      .playground {
+        position: relative;
+        height: 220px;
+        max-width: 760px;
+        margin-top: 12px;
+        overflow: hidden;
+        border: 3px solid #5b9c55;
+        border-radius: 16px;
+        background: linear-gradient(#bfeaff 0%, #e4f7ff 65%, #9bd77c 65%, #78bd60 100%);
+      }
+
+      .sun {
+        position: absolute;
+        top: 10px;
+        right: 18px;
+        font-size: 30px;
+      }
+
+      .playground-label {
+        position: absolute;
+        top: 12px;
+        left: 14px;
+        color: #315b36;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .flowers {
+        position: absolute;
+        right: 14px;
+        bottom: 7px;
+        font-size: 24px;
+        pointer-events: none;
+      }
+
+      #cats {
+        position: absolute;
+        inset: 0;
+      }
+
+      .cat-walker {
+        position: absolute;
+        left: 8px;
+        width: 54px;
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+        animation: walk 7s linear infinite alternate;
+        will-change: transform;
+      }
+
+      .cat-face {
         display: inline-block;
-        font-size: 28px;
-        animation: hop 700ms ease-in-out infinite alternate;
+        filter: hue-rotate(var(--cat-hue)) saturate(1.35);
+        animation: hop 650ms ease-in-out infinite alternate;
+      }
+
+      @keyframes walk {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(var(--walk-distance, 300px));
+        }
       }
 
       @keyframes hop {
         from {
-          transform: translateY(0);
+          transform: translateY(0) rotate(-5deg);
         }
         to {
-          transform: translateY(-12px);
+          transform: translateY(-13px) rotate(5deg);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .cat {
+        .cat-walker,
+        .cat-face {
           animation: none;
         }
       }
@@ -32,25 +107,132 @@
     <p>I am learning HTML!</p>
 
     <button onclick="spawnCat()">Cat spawner</button>
+    <button onclick="spawnManyCats()">Super Spawner (10 cats)</button>
     <button onclick="clearCats()">Clear Cats</button>
+    <button onclick="toggleSound()" id="sound-button">Sound: ON</button>
 
-    <p id="cats"></p>
+    <p id="cat-counter">Cats in playground: 0</p>
+
+    <div class="playground" id="playground">
+      <div class="playground-label">CAT PLAYGROUND</div>
+      <div class="sun">☀️</div>
+      <div class="flowers">🌼 🌷 🌼</div>
+      <div id="cats" aria-live="polite"></div>
+    </div>
 
     <script>
-      function spawnCat() {
+      const catFaces = ["🐱", "😺", "😸", "😹", "😻", "😼", "🐈", "🐈‍⬛"];
+      const catHues = ["0deg", "55deg", "110deg", "180deg", "235deg", "290deg"];
+      let soundOn = true;
+      let audioContext = null;
+
+      function updateCounter() {
+        const count = document.getElementById("cats").children.length;
+        document.getElementById("cat-counter").textContent =
+          "Cats in playground: " + count;
+      }
+
+      function setWalkingDistance(cat) {
+        const playground = document.getElementById("playground");
+        const distance = Math.max(0, playground.clientWidth - 70);
+        cat.style.setProperty("--walk-distance", distance + "px");
+      }
+
+      function spawnCat(playSound = true) {
         const cats = document.getElementById("cats");
-        const cat = document.createElement("span");
+        const playground = document.getElementById("playground");
+        const cat = document.createElement("div");
+        const face = document.createElement("span");
 
-        cat.className = "cat";
-        cat.textContent = "🐱";
-        cat.style.animationDelay = (cats.children.length % 6) * 0.1 + "s";
+        cat.className = "cat-walker";
+        face.className = "cat-face";
+        face.textContent = catFaces[Math.floor(Math.random() * catFaces.length)];
+        face.style.setProperty(
+          "--cat-hue",
+          catHues[Math.floor(Math.random() * catHues.length)]
+        );
 
+        const maxTop = Math.max(18, playground.clientHeight - 65);
+        cat.style.top = 18 + Math.random() * (maxTop - 18) + "px";
+        cat.style.animationDelay = "-" + Math.random() * 6 + "s";
+        cat.style.animationDirection = Math.random() < 0.5 ? "normal" : "reverse";
+
+        cat.appendChild(face);
         cats.appendChild(cat);
+        setWalkingDistance(cat);
+        updateCounter();
+
+        if (playSound) {
+          playMeow();
+        }
+      }
+
+      function spawnManyCats() {
+        for (let i = 0; i < 10; i++) {
+          spawnCat(false);
+        }
+        playMeow();
       }
 
       function clearCats() {
         document.getElementById("cats").textContent = "";
+        updateCounter();
       }
+
+      function toggleSound() {
+        soundOn = !soundOn;
+        document.getElementById("sound-button").textContent =
+          soundOn ? "Sound: ON" : "Sound: OFF";
+      }
+
+      function playMeow() {
+        if (!soundOn) return;
+
+        const AudioContextClass =
+          window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        try {
+          if (!audioContext) {
+            audioContext = new AudioContextClass();
+          }
+
+          if (audioContext.state === "suspended") {
+            audioContext.resume();
+          }
+
+          const now = audioContext.currentTime;
+          const oscillator = audioContext.createOscillator();
+          const volume = audioContext.createGain();
+          const filter = audioContext.createBiquadFilter();
+
+          oscillator.type = "triangle";
+          oscillator.frequency.setValueAtTime(680, now);
+          oscillator.frequency.exponentialRampToValueAtTime(360, now + 0.16);
+          oscillator.frequency.linearRampToValueAtTime(500, now + 0.30);
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1500, now);
+
+          volume.gain.setValueAtTime(0.0001, now);
+          volume.gain.linearRampToValueAtTime(0.10, now + 0.035);
+          volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+          oscillator.connect(filter);
+          filter.connect(volume);
+          volume.connect(audioContext.destination);
+
+          oscillator.start(now);
+          oscillator.stop(now + 0.35);
+        } catch (error) {
+          // The cats still spawn if the browser does not support sound.
+        }
+      }
+
+      window.addEventListener("resize", function () {
+        document.querySelectorAll(".cat-walker").forEach(setWalkingDistance);
+      });
     </script>
   </body>
 </html>
