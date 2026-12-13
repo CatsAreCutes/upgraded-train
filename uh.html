@@ -2,6 +2,29 @@
 <html>
   <head>
     <title>I'm lokey nervous</title>
+
+    <style>
+      .cat {
+        display: inline-block;
+        font-size: 28px;
+        animation: hop 700ms ease-in-out infinite alternate;
+      }
+
+      @keyframes hop {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-12px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cat {
+          animation: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
@@ -15,7 +38,14 @@
 
     <script>
       function spawnCat() {
-        document.getElementById("cats").textContent += "🐱";
+        const cats = document.getElementById("cats");
+        const cat = document.createElement("span");
+
+        cat.className = "cat";
+        cat.textContent = "🐱";
+        cat.style.animationDelay = (cats.children.length % 6) * 0.1 + "s";
+
+        cats.appendChild(cat);
       }
 
       function clearCats() {
